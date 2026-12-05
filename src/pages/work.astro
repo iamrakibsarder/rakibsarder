@@ -1,0 +1,23 @@
+---
+import Layout from "../layouts/Layout.astro";
+import WorkGrid from "../components/WorkGrid";
+import { projects } from "../data/site";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+
+<Layout
+  title="Case studies — Rakib Sarder"
+  description="Websites built by Rakib Sarder: Webflow, WordPress, Shopify and Wix projects for brands across Australia, the UK and the US."
+>
+  <section class="container page-head">
+    <div class="label"><span>Case studies</span></div>
+    <div class="head" style="margin-bottom:0">
+      <h1 class="h h--md">All<span class="s">projects.</span></h1>
+      <p>{projects.length} live websites across Webflow, WordPress, Shopify and Wix. Click any card to visit the site.</p>
+    </div>
+  </section>
+  <section class="container">
+    <WorkGrid client:load projects={projects} imgBase={`${base}assets/images/`} />
+  </section>
+</Layout>

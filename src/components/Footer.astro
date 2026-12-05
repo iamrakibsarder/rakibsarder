@@ -1,0 +1,56 @@
+---
+import { profile } from "../data/site";
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const img = (f: string) => `${base}assets/images/${f}`;
+const whatsapp = `https://wa.me/${profile.phone.replace(/\D/g, "")}`;
+const arrow = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>`;
+const rows = [
+  { k: "Email", v: profile.email, href: `mailto:${profile.email}` },
+  { k: "WhatsApp", v: profile.phone, href: whatsapp },
+  { k: "GitHub", v: "/iamrakibsarder", href: profile.socials.find((s) => s.label === "GitHub")!.href },
+  { k: "Facebook", v: "/iamrakibsarder", href: profile.socials[0].href },
+  { k: "Résumé", v: "Download PDF", href: `${base}${profile.resume}`, download: true },
+];
+---
+
+<footer class="footer" id="contact">
+  <div class="container">
+    <!-- three paths (developer, mentor, explorer) converging into one -->
+    <svg class="footer__lines" viewBox="0 0 1360 70" preserveAspectRatio="none" fill="none" aria-hidden="true">
+      <path d="M0 12 H1080 C1150 12 1170 35 1230 35 H1340" stroke="#6c5ce7" stroke-width="3" vector-effect="non-scaling-stroke" />
+      <path d="M0 35 H1340" stroke="#10b981" stroke-width="3" vector-effect="non-scaling-stroke" />
+      <path d="M0 58 H1080 C1150 58 1170 35 1230 35 H1340" stroke="#ff8a3d" stroke-width="3" vector-effect="non-scaling-stroke" />
+      <circle cx="1346" cy="35" r="9" stroke="#fff" stroke-width="3" fill="#171717" />
+    </svg>
+
+    <div class="footer__grid">
+      <div>
+        <div class="trio">
+          <span><img src={img("cutout-blazer.webp")} alt="" /></span>
+          <span><img src={img("cutout-shirt.webp")} alt="" /></span>
+          <span><img src={img("cutout-blazer.webp")} alt="" style="transform:scale(1.35) scaleX(-1)" /></span>
+        </div>
+        <h2 class="h">Let's build<span class="s">something together.</span></h2>
+        <p class="footer__sub">Always happy to talk code, a new project, or a good travel story over tea.</p>
+      </div>
+      <ul class="links">
+        {
+          rows.map((r) => (
+            <li>
+              <a href={r.href} target={r.href.startsWith("http") ? "_blank" : undefined} rel="noopener" download={r.download}>
+                <small>{r.k}</small>
+                <b>{r.v}</b>
+                <Fragment set:html={arrow} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="footer__bottom">
+      <a href={base} class="nav__logo">Rakib S. <span class="dots"><i></i><i></i><i></i></span></a>
+      <span>© 2026 {profile.name} · Designed &amp; developed by Rakib</span>
+    </div>
+  </div>
+</footer>

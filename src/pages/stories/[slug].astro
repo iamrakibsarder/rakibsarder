@@ -1,0 +1,25 @@
+---
+import { getCollection, render } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+
+export async function getStaticPaths() {
+  const stories = await getCollection("stories", (s) => !s.data.draft);
+  return stories.map((story) => ({ params: { slug: story.id }, props: { story } }));
+}
+
+const { story } = Astro.props;
+const { Content } = await render(story);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const date = story.data.date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const mins = Math.max(1, Math.round((story.body ?? "").split(/\s+/).length / 220));
+---
+
+<Layout title={`${story.data.title} — Rakib Sarder`} description={story.data.excerpt}>
+  <article class="container post">
+    <a href={`${base}#stories`} class="post__back">← All stories</a>
+    <div class="byline"><img src={`${base}assets/images/cutout-blazer.webp`} alt="" /><b>Rakib</b>·<span>{story.data.tag}</span>·<span>{date}</span>·<span>{mins} min read</span></div>
+    <h1>{story.data.title}</h1>
+    <p class="post__lead">{story.data.excerpt}</p>
+    <div class="prose"><Content /></div>
+  </article>
+</Layout>

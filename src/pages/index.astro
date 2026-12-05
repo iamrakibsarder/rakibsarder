@@ -1,0 +1,348 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../layouts/Layout.astro";
+import {
+  profile, projects, categoryLabel, experience, education, books, characters, travel,
+} from "../data/site";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const img = (f: string) => `${base}assets/images/${f}`;
+const featured = projects.filter((p) => p.featured);
+const [lead, ...rest] = featured;
+const stories = (await getCollection("stories", (s) => !s.data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+const readTime = (body = "") => `${Math.max(1, Math.round(body.split(/\s+/).length / 220))} min read`;
+const initials = (s: string) => s.split(/\s+/).filter((w) => /\w/.test(w)).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+
+// Which of the three sides each role belongs to: [developer, mentor, explorer]
+const sidesOf = (org: string): [boolean, boolean, boolean] =>
+  /IEEE|University/.test(org) ? [false, true, false] : /Fiverr/.test(org) ? [true, false, true] : [true, false, false];
+const XP_VISIBLE = 4;
+
+const arrow = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+const arrowUp = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>`;
+const arrowDown = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>`;
+const gh = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>`;
+const fb = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4a22 22 0 0 0-2.5-.1c-2.4 0-4.1 1.5-4.1 4.2v2.3H7.5V14h2.7v8h3.3Z"/></svg>`;
+const github = profile.socials.find((s) => s.label === "GitHub")!.href;
+---
+
+<Layout>
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="container hero__grid">
+      <div>
+        <div class="dots dots--lg" data-reveal><i></i><i></i><i></i></div>
+        <h1 class="h" data-reveal>Turning ideas<span class="s">into software.</span></h1>
+        <p class="hero__sub" data-reveal>
+          I'm Rakib — a web &amp; software developer who builds fast, thoughtful products people actually enjoy using.
+        </p>
+        <div class="hero__ctas" data-reveal>
+          <a href="#about" class="btn">Know me <Fragment set:html={arrowDown} /></a>
+          <a href={github} target="_blank" rel="noopener" class="circle" aria-label="GitHub" set:html={gh} />
+          <a href={profile.socials[0].href} target="_blank" rel="noopener" class="circle" aria-label="Facebook" set:html={fb} />
+        </div>
+      </div>
+
+      <div class="stage" data-reveal>
+        <div class="stage__panel"><img src={img("cutout-shirt.webp")} alt="Rakib Sarder" /></div>
+        <a href="#about" class="badge badge--dev">
+          <span class="badge__img"><img src={img("cutout-blazer.webp")} alt="" /></span>
+          <span class="badge__tag"><i></i>The Developer</span>
+        </a>
+        <a href="#about" class="badge badge--mentor">
+          <span class="badge__img"><img src={img("cutout-shirt.webp")} alt="" /></span>
+          <span class="badge__tag"><i></i>The Mentor</span>
+        </a>
+        <a href="#travel" class="badge badge--explore">
+          <span class="badge__img"><img src={img("cutout-blazer.webp")} alt="" style="transform:scale(1.35) scaleX(-1)" /></span>
+          <span class="badge__tag"><i></i>The Explorer</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ABOUT / THREE SIDES ================= -->
+  <section class="section section--white" id="about">
+    <div class="container">
+      <div class="label" data-reveal><span>About</span></div>
+      <div class="about__intro">
+        <h2 class="h h--md" data-reveal>What do<span class="s">I do?</span></h2>
+        <div data-reveal>
+          <p>
+            I'm a <b>CSE graduate</b> from Green University of Bangladesh and a <b>web developer at BiTechX</b>.
+            Since my first freelance client in 2021, I've shipped <b>80+ websites and apps</b> for teams in Australia,
+            the UK and the US.
+          </p>
+          <p>I live somewhere between three worlds: writing code, helping others grow, and exploring new places.</p>
+        </div>
+      </div>
+
+      <div class="sides">
+        <a href={`${base}work/`} class="side side--dev" data-reveal>
+          <div class="side__top">
+            <span class="side__role">Developer / Engineer</span>
+            <h3 class="h">Code to<span class="s">Products</span></h3>
+            <p>React, Next.js, Supabase, Webflow and WordPress, shipped to production for clients on three continents.</p>
+          </div>
+          <div class="side__floor"></div>
+          <img class="side__img" src={img("cutout-blazer.webp")} alt="" loading="lazy" />
+          <span class="side__go"><span class="circle" set:html={arrowUp} /></span>
+        </a>
+        <a href="#experience" class="side side--mentor" data-reveal>
+          <div class="side__top">
+            <span class="side__role">Mentor / Organizer</span>
+            <h3 class="h">Learning to<span class="s">Leading</span></h3>
+            <p>Student mentor at Green University and Program Co-Ordinator at IEEE CS SB GUB.</p>
+          </div>
+          <div class="side__floor"></div>
+          <img class="side__img" src={img("cutout-shirt.webp")} alt="" loading="lazy" />
+          <span class="side__go"><span class="circle" set:html={arrowUp} /></span>
+        </a>
+        <a href="#travel" class="side side--explore" data-reveal>
+          <div class="side__top">
+            <span class="side__role">Explorer / Traveller</span>
+            <h3 class="h">Maps to<span class="s">Memories</span></h3>
+            <p>Hills, beaches and long roads. New places reset my head and feed my ideas.</p>
+          </div>
+          <div class="side__floor"></div>
+          <img class="side__img side__img--flip" src={img("cutout-blazer.webp")} alt="" loading="lazy" />
+          <span class="side__go"><span class="circle" set:html={arrowUp} /></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CASE STUDIES ================= -->
+  <section class="section" id="work">
+    <div class="container">
+      <div class="label" data-reveal><span>Case studies</span></div>
+      <div class="head">
+        <h2 class="h h--md" data-reveal>Featured<span class="s">work.</span></h2>
+        <p data-reveal>
+          From AI SaaS to law firms and luxury brands — websites and products built to look sharp, load fast and convert.
+        </p>
+      </div>
+
+      <a href={lead.url} target="_blank" rel="noopener" class="feature" data-reveal>
+        <div class="feature__img"><img src={img(lead.image)} alt={`${lead.title} website`} loading="lazy" /></div>
+        <div class="feature__body">
+          <div>
+            <div class="tags"><span class="tag">{categoryLabel[lead.category]}</span><span class="tag">SaaS</span><span class="tag">Marketing site</span></div>
+            <h3>{lead.title}: {lead.blurb}</h3>
+            <p>A conversion-focused marketing site for an AI bookkeeping product, built for speed and easy CMS updates.</p>
+          </div>
+          <span class="btn" style="align-self:flex-start">Visit live site <Fragment set:html={arrowUp} /></span>
+        </div>
+      </a>
+
+      <div class="work-grid">
+        {
+          rest.map((p) => (
+            <a href={p.url} target="_blank" rel="noopener" class="wcard" data-reveal>
+              <div class="wcard__img"><img src={img(p.image)} alt={`${p.title} website`} loading="lazy" /></div>
+              <div class="wcard__meta">
+                <div>
+                  <h3>{p.title}</h3>
+                  <p>{p.blurb}</p>
+                </div>
+                <span class="arrow-btn" set:html={arrowUp} />
+              </div>
+            </a>
+          ))
+        }
+      </div>
+      <div class="more-row" data-reveal>
+        <a href={`${base}work/`} class="btn btn--ghost">View all {projects.length} projects <Fragment set:html={arrow} /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WORK & EDUCATION ================= -->
+  <section class="section" id="experience" style="padding-top:0">
+    <div class="container">
+      <div class="label" data-reveal><span>Work &amp; education</span></div>
+      <div class="head">
+        <h2 class="h h--md" data-reveal>Work &amp;<span class="s">education.</span></h2>
+        <p data-reveal><a href={`${base}${profile.resume}`} download class="btn btn--ghost">Download résumé <Fragment set:html={arrowDown} /></a></p>
+      </div>
+
+      <div class="xp">
+        <div class="panel" data-reveal>
+          <h3>Work</h3>
+          <ul class="tl">
+            {
+              experience.slice(0, XP_VISIBLE).map((x, i) => (
+                <li>
+                  <span class:list={["tl__logo", { "tl__logo--now": i === 0 }]}>{initials(x.org)}</span>
+                  <div>
+                    <b>{x.role}</b>
+                    <div class="org">{x.org}</div>
+                    <div class="when">{x.when.replace(/ — (Now|Present)/, " —")}{/Now|Present/.test(x.when) && <span class="present">Present</span>}</div>
+                  </div>
+                  <div class="tl__end">
+                    <span class="dots">{sidesOf(x.org).map((on) => <i class={on ? "" : "off"} />)}</span>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+          <details class="more">
+            <summary>View {experience.length - XP_VISIBLE} more</summary>
+            <ul class="tl">
+              {
+                experience.slice(XP_VISIBLE).map((x) => (
+                  <li>
+                    <span class="tl__logo">{initials(x.org)}</span>
+                    <div>
+                      <b>{x.role}</b>
+                      <div class="org">{x.org}</div>
+                      <div class="when">{x.when}</div>
+                    </div>
+                    <div class="tl__end">
+                      <span class="dots">{sidesOf(x.org).map((on) => <i class={on ? "" : "off"} />)}</span>
+                    </div>
+                  </li>
+                ))
+              }
+            </ul>
+          </details>
+        </div>
+
+        <div class="panel" data-reveal>
+          <h3>Education</h3>
+          <h4>Degrees &amp; schooling</h4>
+          <ul class="tl">
+            {
+              education.map((e) => (
+                <li>
+                  <span class="tl__logo">{initials(e.org).replace(/O$/, "")}</span>
+                  <div>
+                    <b>{e.title}</b>
+                    <div class="org">{e.org}</div>
+                    <div class="when">{e.when} · {e.note}</div>
+                  </div>
+                  <div class="tl__end"><span class="dots"><i /><i class="off" /><i class="off" /></span></div>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STORIES ================= -->
+  <section class="section section--white" id="stories">
+    <div class="container">
+      <div class="label" data-reveal><span>Perspectives</span></div>
+      <div class="head">
+        <h2 class="h h--md" data-reveal>Coffee &amp;<span class="s">code stories.</span></h2>
+        <div class="counter-wrap" data-reveal>
+          <span class="counter"><b>{String(stories.length).padStart(2, "0")}</b> stories so far</span>
+          <p>Short stories on building, freelancing and growing.</p>
+        </div>
+      </div>
+      {
+        stories.length > 0 && (
+          <div class="stories">
+            <a href={`${base}stories/${stories[0].id}/`} class="story-main" data-reveal>
+              <div class="byline"><img src={img("cutout-blazer.webp")} alt="" /><b>Rakib</b>·<span>{fmt(stories[0].data.date)}</span>·<span>{readTime(stories[0].body)}</span></div>
+              <h3>{stories[0].data.title}</h3>
+              <p>{stories[0].data.excerpt}</p>
+              <span class="read">Read the rest <span class="arrow-btn" set:html={arrowUp} /></span>
+            </a>
+            <div class="story-side" data-reveal>
+              <h5>More stories</h5>
+              <ul>
+                {stories.slice(1).map((s) => (
+                  <li>
+                    <a href={`${base}stories/${s.id}/`}>
+                      <div class="byline"><img src={img("cutout-shirt.webp")} alt="" /><span>{fmt(s.data.date)}</span>·<span>{readTime(s.body)}</span></div>
+                      <h6>{s.data.title}</h6>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- ================= TRAVEL ================= -->
+  <section class="section" id="travel">
+    <div class="container">
+      <div class="label" data-reveal><span>Travel</span></div>
+      <div class="head">
+        <h2 class="h h--md" data-reveal>Places I've<span class="s">wandered.</span></h2>
+        <div class="counter-wrap" data-reveal>
+          <span class="counter"><b>{String(travel.length).padStart(2, "0")}</b> places so far</span>
+          <p>When the laptop closes, I go somewhere new. Swipe for more →</p>
+        </div>
+      </div>
+      <div class="postcards" data-reveal>
+        {
+          travel.map((t, i) => (
+            <article class="postcard" style={`background: linear-gradient(165deg, ${t.hue}, #111 150%)`}>
+              {"image" in t && t.image && <img class="postcard__img" src={img(t.image as string)} alt={t.place} loading="lazy" />}
+              <div class="postcard__top"><span>No. {String(i + 1).padStart(2, "0")} — {t.year}</span><span class="postcard__stamp">BD</span></div>
+              <div>
+                <h3>{t.place}</h3>
+                <p>{t.region} · {t.note}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SHELF ================= -->
+  <section class="section section--white" id="shelf">
+    <div class="container">
+      <div class="label" data-reveal><span>Shelf</span></div>
+      <div class="head">
+        <h2 class="h h--md" data-reveal>Books &amp;<span class="s">characters.</span></h2>
+        <p data-reveal>The stories, real and fictional, that shaped how I think and work.</p>
+      </div>
+      <div class="tabs" role="tablist" data-reveal>
+        <button class="tab" role="tab" aria-selected="true" aria-controls="panel-books" id="tab-books">Books I recommend <b>{String(books.length).padStart(2, "0")}</b></button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="panel-chars" id="tab-chars">TV characters I relate to <b>{String(characters.length).padStart(2, "0")}</b></button>
+      </div>
+      <div class="panel-tab" id="panel-books" role="tabpanel" aria-labelledby="tab-books">
+        <div class="books">
+          {
+            books.map((b) => (
+              <article class="book" data-reveal>
+                <div class="book__wrap">
+                  <div class="book__cover" style={`background:${b.color}`}><b>{b.title}</b><small>{b.author}</small></div>
+                </div>
+                <h3>{b.title}</h3>
+                <span class="by">{b.author}</span>
+                <p>{b.why}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+      <div class="panel-tab" id="panel-chars" role="tabpanel" aria-labelledby="tab-chars" hidden>
+        <div class="chars">
+          {
+            characters.map((c) => (
+              <article class="char">
+                <div class="char__mono" style={`background:${c.color}`}>{initials(c.name)}</div>
+                <h3>{c.name}</h3>
+                <small>{c.from}</small>
+                <p>{c.why}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
